@@ -168,6 +168,36 @@ class Product extends Model
             ->fetchAll(PDO::FETCH_COLUMN);
     }
 
+
+    // Lay nhieu san pham trong mot truy van, kem anh dai dien (tranh N+1).
+    public static function findManyWithImage(array $ids): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $ids), fn($id) => $id > 0)));
+        if (!$ids) return [];
+
+        $holders = [];
+        $params = [];
+        foreach ($ids as $i => $id) {
+            $key = 'cart_id_' . $i;
+            $holders[] = ':' . $key;
+            $params[$key] = $id;
+        }
+
+        $sql = "SELECT p.*, pi.file_name AS image
+                FROM products p
+                LEFT JOIN product_images pi
+                    ON pi.product_id = p.id AND pi.is_primary = 1
+                WHERE p.id IN (" . implode(',', $holders) . ")";
+        $stmt = static::db()->prepare($sql);
+        $stmt->execute($params);
+
+        $result = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $result[(int)$row['id']] = $row;
+        }
+        return $result;
+    }
+
     // Kiểm tra SKU đã tồn tại
     public static function skuExists(
         string $sku,

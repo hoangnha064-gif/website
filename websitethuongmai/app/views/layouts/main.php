@@ -71,6 +71,15 @@
                     </button>
                 </form>
 
+                <!-- GIO HANG - BUOI 6 -->
+                <ul class="navbar-nav me-lg-2">
+                    <li class="nav-item">
+                        <a class="nav-link" href="<?= e(base_url('cart/index')) ?>">
+                            Giỏ hàng <span id="cartBadge" class="badge rounded-pill bg-danger"><?= Cart::totalQuantity() ?></span>
+                        </a>
+                    </li>
+                </ul>
+
                 <!-- MENU TÀI KHOẢN -->
                 <ul class="navbar-nav">
 

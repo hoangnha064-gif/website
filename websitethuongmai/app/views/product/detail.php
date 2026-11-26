@@ -46,6 +46,20 @@
         <?php endif; ?>
         <p class="fs-3 text-danger fw-bold"><?= format_vnd($product['price']) ?></p>
         <p style="white-space: pre-line;"><?= e($product['description']) ?></p>
+
+        <form id="addToCartForm" class="d-flex align-items-center gap-2 mt-3"
+              data-product-id="<?= (int)$product['id'] ?>">
+            <?= csrf_field() ?>
+            <input type="number" name="quantity" value="1" min="1"
+                   max="<?= max(1, (int)$product['stock']) ?>"
+                   class="form-control" style="width: 90px;"
+                   <?= (int)$product['stock'] <= 0 ? 'disabled' : '' ?>>
+            <button type="submit" class="btn btn-primary"
+                    <?= (int)$product['stock'] <= 0 ? 'disabled' : '' ?>>
+                Thêm vào giỏ hàng
+            </button>
+        </form>
+        <div id="addToCartMsg" class="mt-2 small" aria-live="polite"></div>
     </div>
 </div>
 
@@ -70,4 +84,35 @@ document.querySelectorAll('.thumb-select').forEach(function (thumb) {
         this.classList.add('border-primary', 'border-2');
     });
 });
+</script>
+
+
+<script>
+(function () {
+    const form = document.getElementById('addToCartForm');
+    if (!form) return;
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        const message = document.getElementById('addToCartMsg');
+        const data = new FormData(form);
+        data.append('product_id', form.dataset.productId);
+
+        fetch('<?= e(base_url('cart/add')) ?>', {
+            method: 'POST',
+            headers: {'X-Requested-With': 'XMLHttpRequest'},
+            body: data
+        })
+        .then(response => response.json())
+        .then(result => {
+            message.textContent = result.message;
+            message.className = 'mt-2 small ' + (result.success ? 'text-success' : 'text-danger');
+            const badge = document.getElementById('cartBadge');
+            if (badge) badge.textContent = result.cart_count;
+        })
+        .catch(() => {
+            message.textContent = 'Có lỗi xảy ra. Vui lòng thử lại.';
+            message.className = 'mt-2 small text-danger';
+        });
+    });
+})();
 </script>
