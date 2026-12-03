@@ -94,9 +94,21 @@ class AdminProductController extends AdminController
 
         $id = (int) ($_POST['id'] ?? 0);
 
+        if (Product::hasOrderHistory($id)) {
+            flash('error', 'Sản phẩm đã có trong đơn hàng. Hãy chuyển sang trạng thái Ngừng kinh doanh thay vì xóa.');
+            $this->redirect('admin/product');
+            return;
+        }
         // Xoa toan bo anh (ban ghi + tep) TRUOC khi xoa san pham
-        ProductImage::deleteAllForProduct($id);
-        Product::delete($id);
+        $images = ProductImage::forProduct($id);
+        try {
+            Product::delete($id); // FK RESTRICT bao ve don hang; anh DB tu xoa theo CASCADE.
+        } catch (PDOException $e) {
+            flash('error', 'Không thể xóa sản phẩm. Có thể sản phẩm vừa được đặt mua.');
+            $this->redirect('admin/product');
+            return;
+        }
+        foreach ($images as $image) ImageService::deleteFiles($image['file_name']);
 
         flash('success', 'Đã xoá sản phẩm và toàn bộ ảnh liên quan.');
         $this->redirect('admin/product');

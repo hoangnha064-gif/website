@@ -1,6 +1,8 @@
 <?php
 class CheckoutController extends Controller
 {
+    public function __construct() { Auth::requireLogin(); }
+
     public function index(): void
     {
         $cart = CartService::build();
@@ -35,7 +37,7 @@ class CheckoutController extends Controller
         ]);
     }
 
-    public function place(): void
+    public function placeOrder(): void
     {
         verify_csrf($_POST['csrf_token'] ?? '');
 
@@ -77,12 +79,12 @@ class CheckoutController extends Controller
         }
 
         // Dung ma giam gia va phuong thuc van chuyen da chon o trang gio hang
-        $shippingMethod = in_array($_SESSION['shipping_method'] ?? '', ['standard', 'express'], true)
-            ? $_SESSION['shipping_method'] : 'standard';
+        $shippingMethod = in_array($_POST['shipping_method'] ?? '', ['standard', 'express'], true)
+            ? $_POST['shipping_method'] : 'standard';
         $couponCode = (string)($_SESSION['coupon_code'] ?? '');
 
         try {
-            $orderId = Order::create($customer, $cartItems, $couponCode, $shippingMethod);
+            $orderId = OrderService::placeOrder($customer, $cartItems, $couponCode, $shippingMethod);
             Cart::clear();
             unset($_SESSION['coupon_code'], $_SESSION['shipping_method'], $_SESSION['checkout_old']);
             $_SESSION['last_order_id'] = $orderId;
@@ -101,14 +103,13 @@ class CheckoutController extends Controller
     public function success($id = 0): void
     {
         $id = (int)$id;
-        $lastOrderId = (int)($_SESSION['last_order_id'] ?? 0);
-        if ($id <= 0 || $id !== $lastOrderId) {
+        if ($id <= 0) {
             $this->abort404();
             return;
         }
 
         $order = Order::findWithItems($id);
-        if (!$order) {
+        if (!$order || (int)$order['user_id'] !== Auth::id()) {
             $this->abort404();
             return;
         }

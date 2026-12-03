@@ -177,7 +177,7 @@ $subtotal = (float)($cart['subtotal'] ?? 0);
                 </div>
                 <a class="btn btn-primary cart-checkout text-center text-white text-decoration-none"
                    href="<?= e(base_url('checkout/index')) ?>">
-                    Tiến hành đặt hàng
+                    Tiến hành thanh toán
                 </a>
                 <div class="cart-safe">🔒 Thông tin giỏ hàng được lưu trong phiên làm việc</div>
             </aside>

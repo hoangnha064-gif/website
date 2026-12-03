@@ -100,6 +100,8 @@ CREATE TABLE contacts (
 -- ----------------------------------------------------------------
 CREATE TABLE orders (
     id INT AUTO_INCREMENT PRIMARY KEY,
+    code VARCHAR(20) NOT NULL UNIQUE,
+    coupon_id INT NULL,
     user_id INT NULL,
     customer_name VARCHAR(150) NOT NULL,
     customer_phone VARCHAR(20) NOT NULL,
@@ -137,7 +139,7 @@ CREATE TABLE order_items (
     CONSTRAINT fk_order_items_order
         FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
     CONSTRAINT fk_order_items_product
-        FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL
+        FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------------
@@ -221,3 +223,6 @@ VALUES
 ('GIAM50K', 'fixed', 50000, 300000, NULL, '2026-01-01', '2026-12-31', 100, 0, 'active'),
 ('HETHAN2025', 'percent', 20, 0, NULL, '2025-01-01', '2025-12-31', 0, 0, 'active'),
 ('HETLUOT', 'fixed', 20000, 0, NULL, '2026-01-01', '2026-12-31', 5, 5, 'active');
+
+-- BUOI 8
+ALTER TABLE orders ADD CONSTRAINT fk_orders_coupon FOREIGN KEY (coupon_id) REFERENCES coupons(id);

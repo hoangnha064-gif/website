@@ -216,4 +216,10 @@ class Product extends Model
 
         return (int)$stmt->fetchColumn() > 0;
     }
+    public static function hasOrderHistory(int $productId): bool
+    {
+        $stmt = static::db()->prepare('SELECT COUNT(*) FROM order_items WHERE product_id = :id');
+        $stmt->execute(['id' => $productId]);
+        return (int)$stmt->fetchColumn() > 0;
+    }
 }

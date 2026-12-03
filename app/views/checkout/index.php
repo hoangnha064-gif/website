@@ -23,7 +23,7 @@ unset($_SESSION['checkout_old']);
 <div class="checkout-grid">
     <section class="checkout-card">
         <h2>Thông tin người nhận</h2>
-        <form method="POST" action="<?= e(base_url('checkout/place')) ?>">
+        <form method="POST" action="<?= e(base_url('checkout/placeOrder')) ?>">
             <?= csrf_field() ?>
             <div class="mb-3">
                 <label class="form-label fw-semibold">Họ và tên người nhận *</label>
@@ -53,6 +53,11 @@ unset($_SESSION['checkout_old']);
                           placeholder="Ghi chú thêm (nếu có)"><?= e($old['note'] ?? '') ?></textarea>
             </div>
 
+            <h2 class="mt-4">Phương thức vận chuyển</h2>
+            <?php foreach (PricingService::SHIPPING_FEES as $method => $fee): ?>
+                <div class="form-check mb-2"><input class="form-check-input" type="radio" name="shipping_method" id="ship-<?= e($method) ?>" value="<?= e($method) ?>" <?= $shippingMethod === $method ? 'checked' : '' ?>>
+                <label class="form-check-label" for="ship-<?= e($method) ?>"><?= $method === 'standard' ? 'Giao tiêu chuẩn' : 'Giao nhanh' ?> (<?= format_vnd($fee) ?>)</label></div>
+            <?php endforeach; ?>
             <h2 class="mt-4">Phương thức thanh toán</h2>
             <div class="border rounded-3 p-3 mb-4">
                 <div class="form-check">
@@ -74,7 +79,7 @@ unset($_SESSION['checkout_old']);
         <div class="checkout-summary-body">
             <?php foreach ($cart['lines'] as $line): ?>
                 <div class="checkout-item">
-                    <span><?= e($line['name']) ?> × <?= (int)$line['quantity'] ?></span>
+                    <span><img class="rounded border me-2" width="48" height="48" style="object-fit:cover" src="<?= e(product_image_url($line['image'], 'thumb')) ?>" alt=""> <?= e($line['name']) ?> × <?= (int)$line['quantity'] ?></span>
                     <strong><?= format_vnd($line['line_total']) ?></strong>
                 </div>
             <?php endforeach; ?>
@@ -88,17 +93,27 @@ unset($_SESSION['checkout_old']);
                 </div>
             <?php endif; ?>
             <div class="d-flex justify-content-between mt-2">
-                <span>Phí vận chuyển (<?= $shippingMethod === 'express' ? 'giao nhanh' : 'tiêu chuẩn' ?>)</span>
+                <span>Phí vận chuyển (<span id="checkout-method"><?= $shippingMethod === 'express' ? 'giao nhanh' : 'tiêu chuẩn' ?></span>)</span>
                 <?php if ($pricing['shipping_fee'] > 0): ?>
-                    <strong><?= format_vnd($pricing['shipping_fee']) ?></strong>
+                    <strong id="checkout-fee"><?= format_vnd($pricing['shipping_fee']) ?></strong>
                 <?php else: ?>
-                    <span class="text-success">Miễn phí</span>
+                    <span id="checkout-fee" class="text-success">Miễn phí</span>
                 <?php endif; ?>
             </div>
             <div class="checkout-total">
-                <span>Tổng cộng</span><strong><?= format_vnd($pricing['total']) ?></strong>
+                <span>Tổng cộng</span><strong id="checkout-total"><?= format_vnd($pricing['total']) ?></strong>
             </div>
             <p class="small text-muted mt-3 mb-0">Giá và số lượng sẽ được kiểm tra lại trước khi lưu đơn hàng.</p>
         </div>
     </aside>
 </div>
+
+<script>
+document.querySelectorAll('input[name="shipping_method"]').forEach(el => el.addEventListener('change', () => {
+ const fee = <?= json_encode((float)$pricing['subtotal'] >= PricingService::FREE_SHIP_THRESHOLD ? ['standard'=>0,'express'=>0] : PricingService::SHIPPING_FEES) ?>[el.value];
+ const fmt = n => new Intl.NumberFormat('vi-VN').format(n) + ' đ';
+ document.getElementById('checkout-fee').textContent = fee ? fmt(fee) : 'Miễn phí';
+ document.getElementById('checkout-total').textContent = fmt(<?= json_encode((float)$pricing['subtotal']-(float)$pricing['discount']) ?> + fee);
+ document.getElementById('checkout-method').textContent = el.value === 'express' ? 'giao nhanh' : 'tiêu chuẩn';
+}));
+</script>

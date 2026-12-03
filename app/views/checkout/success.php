@@ -5,7 +5,7 @@
         <p class="text-muted">Cảm ơn bạn đã mua sắm tại ShopOnline. Đơn hàng của bạn đã được ghi nhận.</p>
         <div class="bg-light rounded-3 p-3 my-3 text-start">
             <div class="d-flex justify-content-between mb-2">
-                <span>Mã đơn hàng</span><strong>#<?= (int)$order['id'] ?></strong>
+                <span>Mã đơn hàng</span><strong><?= e($order['code']) ?></strong>
             </div>
             <div class="d-flex justify-content-between mb-2">
                 <span>Người nhận</span><strong><?= e($order['customer_name']) ?></strong>
@@ -19,7 +19,7 @@
             <hr>
             <?php foreach ($order['items'] as $item): ?>
                 <div class="d-flex justify-content-between gap-3 mb-2">
-                    <span><?= e($item['product_name']) ?> × <?= (int)$item['quantity'] ?></span>
+                    <span><img class="rounded border me-2" width="48" height="48" style="object-fit:cover" src="<?= e(product_image_url($item['image'], 'thumb')) ?>" alt=""> <?= e($item['product_name']) ?> × <?= (int)$item['quantity'] ?></span>
                     <strong><?= format_vnd($item['line_total']) ?></strong>
                 </div>
             <?php endforeach; ?>
