@@ -1,10 +1,7 @@
 # Lab 8 – Đặt hàng và quản lý tồn kho
 
 ## Cài đặt
-- Sao lưu database shop_db. Với database Lab 7 đang dùng: import `database/buoi8_upgrade.sql` đúng một lần trong phpMyAdmin. Nếu database cũ chưa có bảng orders/order_items hoặc các cột khuyến mãi, chạy migration_orders.sql và migration_orders_pricing.sql trước (cần bảng coupons của Lab 7).
-- Với database mới: import `database/schema.sql` (có DROP TABLE, không dùng trên database cần giữ dữ liệu).
-- Giữ cấu hình kết nối ở config/config.php (port gốc 3307; chỉnh theo MySQL của máy nếu cần).
-- Mở website như các buổi trước, đăng nhập, thêm sản phẩm và tiến hành thanh toán. Quản trị > Tồn kho để lọc dưới 5 và nhập thêm.
+Xem README_LAB9.md. Chỉ dùng database/schema.sql, chứa đầy đủ Buổi 1–9. Sao lưu dữ liệu trước khi import.
 
 ## Tích hợp
 Giữ giao diện và tên cột sẵn có của project (customer_name, customer_phone, shipping_address, discount_amount, unit_price, status chữ thường), thêm code, coupon_id và FK RESTRICT. Đơn mới bắt buộc đăng nhập; các đơn khách vãng lai cũ vẫn được giữ trong CSDL. Mã đơn dạng DHyyyyMMdd-0001; nếu trùng trong giao dịch đồng thời, UNIQUE khiến giao dịch rollback và có thể thử lại. Các placeholder PDO dùng tên riêng. Bài tập mở rộng không nằm trong bản này.

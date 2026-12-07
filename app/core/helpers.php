@@ -136,7 +136,7 @@ function product_card_html(array $product): string
 }
 
 // Tạo URL và giữ nguyên các điều kiện lọc
-function query_url(array $override = []): string
+function query_url(array $override = [], string $basePath = 'product/search'): string
 {
     $params = array_merge($_GET, $override);
     unset($params['url']); // tham so noi bo cua bo dinh tuyen (.htaccess), khong dua vao link
@@ -149,14 +149,15 @@ function query_url(array $override = []): string
 
     $query = http_build_query($params);
 
-    return base_url('product/search')
+    return base_url($basePath)
         . ($query !== '' ? '?' . $query : '');
 }
 
 // Tạo thanh phân trang Bootstrap
 function pagination_html(
     int $page,
-    int $totalPages
+    int $totalPages,
+    string $basePath = 'product/search'
 ): string {
 
     if ($totalPages <= 1) {
@@ -171,7 +172,7 @@ function pagination_html(
 
     $prevUrl = e(query_url([
         'page' => max(1, $page - 1)
-    ]));
+    ], $basePath));
 
     $html .= "
         <li class=\"page-item{$prevDisabled}\">
@@ -186,7 +187,7 @@ function pagination_html(
 
         $active = $i === $page ? ' active' : '';
 
-        $url = e(query_url(['page' => $i]));
+        $url = e(query_url(['page' => $i], $basePath));
 
         $html .= "
             <li class=\"page-item{$active}\">
@@ -204,7 +205,7 @@ function pagination_html(
 
     $nextUrl = e(query_url([
         'page' => min($totalPages, $page + 1)
-    ]));
+    ], $basePath));
 
     $html .= "
         <li class=\"page-item{$nextDisabled}\">
@@ -218,3 +219,12 @@ function pagination_html(
 
     return $html;
 }
+
+function order_status_badge(string $status): string 
+{ 
+ $map = [ 
+ 'PENDING' => ['bg-warning text-dark', 'Chờ xác nhận'],  'CONFIRMED' => ['bg-info text-dark', 'Đã xác nhận'],  'SHIPPING' => ['bg-primary', 'Đang giao'], 
+ 'DELIVERED' => ['bg-success', 'Đã giao'], 
+ 'CANCELLED' => ['bg-secondary', 'Đã hủy'], 
+ ]; 
+ [$class, $label] = $map[$status] ?? ['bg-secondary', e($status)];  return '<span class="badge ' . $class . '">' . $label . '</span>'; }

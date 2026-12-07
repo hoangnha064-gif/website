@@ -159,7 +159,8 @@ $navCategories = Category::activeList();
 
                                 <?php endif; ?>
 
-                                <li>
+                                <li><a class="dropdown-item" href="<?= e(base_url('order/history')) ?>">Đơn hàng của tôi</a></li>
+<li>
                                     <a
                                         class="dropdown-item"
                                         href="<?= e(base_url('account/profile')) ?>"

@@ -70,7 +70,7 @@ class OrderService
                  VALUES
                  (:code, :coupon_id, :user_id, :customer_name, :customer_phone, :customer_email, :shipping_address,
                   :customer_note, :subtotal, :shipping_fee, :discount_amount, :coupon_code, :shipping_method,
-                  :total, 'cod', 'unpaid', 'pending')"
+                  :total, 'cod', 'UNPAID', 'PENDING')"
             );
             $stmt->execute([
                 'code' => self::generateOrderCode($db),
@@ -145,6 +145,64 @@ class OrderService
             throw $e;
         }
     }
+
+ public static function changeStatus(int $orderId, string $newStatus,  ?int $changedBy, ?string $note = null, bool $customerCancel = false): void 
+ {
+ $db = Database::getInstance(); 
+ $db->beginTransaction(); 
+ try { 
+ $stmt = $db->prepare('SELECT * FROM orders WHERE id = :id FOR  UPDATE'); 
+ $stmt->execute(['id' => $orderId]); 
+ $order = $stmt->fetch(); 
+ if (!$order) { 
+ throw new RuntimeException('Đơn hàng không tồn tại.');  } 
+ $oldStatus = $order['status'];
+ if ($customerCancel && ($oldStatus !== 'PENDING' || (int)$order['user_id'] !== $changedBy)) throw new RuntimeException('Không thể hủy đơn hàng này.');
+ if ($newStatus === 'CANCELLED' && $oldStatus === 'CONFIRMED' && Auth::role() !== 'admin') {
+ throw new RuntimeException('Chỉ admin được hủy đơn đã xác nhận.');
+ } 
+ if (!OrderStatusMachine::can($oldStatus, $newStatus)) {  throw new RuntimeException("Không thể chuyển đơn hàng từ trạng thái {$oldStatus} sang {$newStatus}."); 
+ } 
+ // Huy don -> hoan lai ton kho cho tung dong san pham bang bieu  thuc SQL nguyen tu, 
+ // dung ky thuat giong het luc TRU kho khi tao don (chi doi dau  + thanh -). 
+ if ($newStatus === 'CANCELLED') { 
+ $itemsStmt = $db->prepare('SELECT product_id, quantity FROM  order_items WHERE order_id = :oid'); 
+ $itemsStmt->execute(['oid' => $orderId]);  foreach ($itemsStmt->fetchAll() as $item) {  $db->prepare('UPDATE products SET stock = stock + :qty, sold_count = GREATEST(0, sold_count - :sold) WHERE id = :pid') 
+ ->execute(['qty' => $item['quantity'], 'sold' => $item['quantity'], 'pid' =>  $item['product_id']]); 
+ } 
+ } 
+ $updateFields = ['status' => $newStatus]; 
+ if ($newStatus === 'DELIVERED' && $order['payment_method'] ===  'cod' && $order['payment_status'] === 'UNPAID') { 
+ $updateFields['payment_status'] = 'PAID'; 
+ $db->prepare( 
+ 'INSERT INTO payments (order_id, method, amount,  transaction_ref, status, paid_at) 
+ VALUES (:order_id, \'cod\', :amount, :ref,  \'success\', CURRENT_TIMESTAMP)' 
+ )->execute([ 
+ 'order_id' => $orderId, 
+'amount' => $order['total'], 
+'ref' => 'COD-' . $order['code'], 
+ ]); 
+ } 
+ $setSql = implode(', ', array_map(fn($col) => "{$col} = 
+:{$col}", array_keys($updateFields))); 
+ $updateFields['id'] = $orderId; 
+ $db->prepare("UPDATE orders SET {$setSql} WHERE id = :id")->execute($updateFields); 
+ $db->prepare( 
+ 'INSERT INTO order_status_logs (order_id, old_status,  new_status, changed_by, note, created_at) 
+ VALUES (:order_id, :old_status, :new_status, :changed_by,  :note, CURRENT_TIMESTAMP)' 
+ )->execute([ 
+ 'order_id' => $orderId, 
+ 'old_status' => $oldStatus, 
+ 'new_status' => $newStatus, 
+ 'changed_by' => $changedBy, 
+ 'note' => $note, 
+ ]); 
+ $db->commit(); 
+ } catch (Throwable $e) { 
+ $db->rollBack(); 
+ throw $e; 
+ } 
+ } 
 
     private static function generateOrderCode(PDO $db): string
     {

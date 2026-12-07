@@ -29,7 +29,8 @@
             <li class="nav-item">
                 <a class="nav-link text-light" href="<?= e(base_url('admin/coupon')) ?>">Khuyến mãi</a>
             </li>
-            <li class="nav-item">
+            <li class="nav-item"><a class="nav-link text-light" href="<?= e(base_url('admin/order')) ?>">Đơn hàng</a></li>
+<li class="nav-item">
                 <a class="nav-link text-light" href="<?= e(base_url('admin/contact')) ?>">Liên hệ khách hàng</a>
             </li>
             <?php if (Auth::role() === 'admin'): ?>

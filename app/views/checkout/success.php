@@ -43,6 +43,7 @@
             </div>
             <div class="small text-muted mt-2">Thanh toán khi nhận hàng (COD) · Trạng thái: Chờ xác nhận</div>
         </div>
+        <a class="btn btn-outline-primary mt-2" href="<?= e(base_url('order/detail/' . $order['id'])) ?>">Xem đơn hàng</a>
         <a href="<?= e(base_url('')) ?>" class="btn btn-primary px-4 mt-2">Tiếp tục mua sắm</a>
     </div>
 </div>

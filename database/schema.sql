@@ -1,7 +1,7 @@
 -- =====================================================================
 -- database/schema.sql
 -- CSDL shop_db - Website thuong mai dien tu
--- Gop Buoi 1-4: users, categories, products, product_images, contacts
+-- Gop Buoi 1-9: cau truc va du lieu mau day du
 -- =====================================================================
 
 CREATE DATABASE IF NOT EXISTS shop_db
@@ -11,6 +11,8 @@ USE shop_db;
 
 -- Cho phep chay lai script nhieu lan: xoa bang cu (neu co) truoc khi tao lai
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS order_status_logs;
+DROP TABLE IF EXISTS payments;
 DROP TABLE IF EXISTS order_items;
 DROP TABLE IF EXISTS orders;
 DROP TABLE IF EXISTS coupons;
@@ -226,3 +228,33 @@ VALUES
 
 -- BUOI 8
 ALTER TABLE orders ADD CONSTRAINT fk_orders_coupon FOREIGN KEY (coupon_id) REFERENCES coupons(id);
+
+-- BUOI 9: run once on existing Lab 8 database; backup first.
+ALTER TABLE orders MODIFY status VARCHAR(20) NOT NULL DEFAULT 'PENDING', MODIFY payment_status VARCHAR(20) NOT NULL DEFAULT 'UNPAID';
+UPDATE orders SET status = CASE WHEN UPPER(status) = 'COMPLETED' THEN 'DELIVERED' ELSE UPPER(status) END, payment_status = UPPER(payment_status);
+ALTER TABLE orders MODIFY status ENUM('PENDING','CONFIRMED','SHIPPING','DELIVERED','CANCELLED') NOT NULL DEFAULT 'PENDING', MODIFY payment_status ENUM('UNPAID','PAID','REFUNDED') NOT NULL DEFAULT 'UNPAID', MODIFY payment_method ENUM('cod','online') NOT NULL DEFAULT 'cod', ADD COLUMN shipping_carrier VARCHAR(100) NULL, ADD COLUMN tracking_code VARCHAR(100) NULL;
+CREATE TABLE IF NOT EXISTS payments ( 
+ id INT AUTO_INCREMENT PRIMARY KEY, 
+ order_id INT NOT NULL, 
+ method VARCHAR(20) NOT NULL, 
+ amount DECIMAL(12,2) NOT NULL,
+ transaction_ref VARCHAR(100) NOT NULL UNIQUE, 
+ status ENUM('success','failed') NOT NULL, 
+ paid_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,  FOREIGN KEY (order_id) REFERENCES orders(id) 
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci; 
+CREATE TABLE IF NOT EXISTS order_status_logs ( 
+ id INT AUTO_INCREMENT PRIMARY KEY, 
+ order_id INT NOT NULL, 
+ old_status VARCHAR(20) NOT NULL, 
+ new_status VARCHAR(20) NOT NULL, 
+ changed_by INT NULL, 
+ note VARCHAR(255) NULL, 
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,  FOREIGN KEY (order_id) REFERENCES orders(id), 
+ FOREIGN KEY (changed_by) REFERENCES users(id) 
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- Anh dai dien san pham co san trong project
+INSERT INTO product_images (product_id, file_name, original_name, alt_text, is_primary, sort_order)
+SELECT id, CONCAT(sku, '.jpg'), CONCAT(sku, '.jpg'), name, 1, 0 FROM products
+WHERE sku IN ('SP0001', 'SP0002', 'SP0003', 'SP0004', 'SP0005', 'SP0006', 'SP0007', 'SP0008', 'SP0009', 'SP0010', 'SP0011', 'SP0012', 'SP0013', 'SP0014', 'SP0015', 'SP0016', 'SP0017', 'SP0018', 'SP0019', 'SP0020');
