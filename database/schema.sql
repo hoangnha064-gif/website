@@ -1,7 +1,7 @@
 -- =====================================================================
 -- database/schema.sql
 -- CSDL shop_db - Website thuong mai dien tu
--- Gop Buoi 1-9: cau truc va du lieu mau day du
+-- Gop Buoi 1-10: cau truc va du lieu mau day du
 -- =====================================================================
 
 CREATE DATABASE IF NOT EXISTS shop_db
@@ -11,6 +11,7 @@ USE shop_db;
 
 -- Cho phep chay lai script nhieu lan: xoa bang cu (neu co) truoc khi tao lai
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS reviews;
 DROP TABLE IF EXISTS order_status_logs;
 DROP TABLE IF EXISTS payments;
 DROP TABLE IF EXISTS order_items;
@@ -258,3 +259,16 @@ CREATE TABLE IF NOT EXISTS order_status_logs (
 INSERT INTO product_images (product_id, file_name, original_name, alt_text, is_primary, sort_order)
 SELECT id, CONCAT(sku, '.jpg'), CONCAT(sku, '.jpg'), name, 1, 0 FROM products
 WHERE sku IN ('SP0001', 'SP0002', 'SP0003', 'SP0004', 'SP0005', 'SP0006', 'SP0007', 'SP0008', 'SP0009', 'SP0010', 'SP0011', 'SP0012', 'SP0013', 'SP0014', 'SP0015', 'SP0016', 'SP0017', 'SP0018', 'SP0019', 'SP0020');
+
+-- BUOI 10
+CREATE TABLE reviews ( 
+ id INT AUTO_INCREMENT PRIMARY KEY, 
+ user_id INT NOT NULL, 
+ product_id INT NOT NULL, 
+ rating TINYINT NOT NULL, 
+ comment TEXT NULL, 
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,  CHECK (rating BETWEEN 1 AND 5), 
+ UNIQUE KEY uniq_user_product (user_id, product_id), 
+ FOREIGN KEY (user_id) REFERENCES users(id), 
+ FOREIGN KEY (product_id) REFERENCES products(id) 
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

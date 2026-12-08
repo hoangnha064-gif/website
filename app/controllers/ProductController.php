@@ -46,6 +46,10 @@ class ProductController extends Controller
             'category'  => $category,
             'images'    => $images,
             'related'   => $related,
+            'reviewSummary' => Review::summaryForProduct((int)$product['id']),
+            'reviews' => Review::forProduct((int)$product['id']),
+            'canReview' => Auth::role() === 'customer' && Review::canReview(Auth::id(), (int)$product['id']),
+            'alreadyReviewed' => Auth::check() && Review::hasReviewed(Auth::id(), (int)$product['id']),
         ]);
     }
 

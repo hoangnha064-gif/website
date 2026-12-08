@@ -39,6 +39,9 @@
             Thương hiệu: <?= e($product['brand'] ?: 'Đang cập nhật') ?> &middot;
             Mã SP: <?= e($product['sku']) ?>
         </p>
+        <?php if ($reviewSummary['total'] > 0): ?>
+            <p class="text-warning"><?= str_repeat('★', (int) round($reviewSummary['avg'])) ?> <span class="text-muted"><?= e($reviewSummary['avg']) ?>/5 (<?= (int)$reviewSummary['total'] ?> đánh giá)</span></p>
+        <?php endif; ?>
         <?php if ((int) $product['stock'] > 0): ?>
             <span class="badge bg-success mb-3">Còn hàng</span>
         <?php else: ?>
@@ -62,6 +65,46 @@
         <div id="addToCartMsg" class="mt-2 small" aria-live="polite"></div>
     </div>
 </div>
+
+<hr class="my-5"> 
+<div class="row"> 
+ <div class="col-lg-8"> 
+ <h2 class="h5 mb-3"> 
+ Đánh giá sản phẩm 
+ <?php if ($reviewSummary['total'] > 0): ?> 
+ <span class="text-muted fs-6">(<?= $reviewSummary['total']  ?> đánh giá, trung bình <?= $reviewSummary['avg'] ?>/5)</span>  <?php endif; ?> 
+ </h2> 
+ <?php if (empty($reviews)): ?>
+ <p class="text-muted">Chưa có đánh giá nào cho sản phẩm  này.</p> 
+ <?php else: ?> 
+ <?php foreach ($reviews as $r): ?> 
+ <div class="border-bottom pb-2 mb-2"> 
+ <div class="d-flex justify-content-between">  <strong><?= e($r['full_name']) ?></strong>  <span class="text-warning"><?= str_repeat('★', (int) $r['rating']) . str_repeat('☆', 5 - (int) $r['rating']) ?></span>  </div> 
+<p class="small text-muted mb-1"><?= e(date('d/m/Y', 
+strtotime($r['created_at']))) ?></p> 
+ <?php if ($r['comment']): ?> 
+ <p class="mb-0"><?= e($r['comment']) ?></p>  <?php endif; ?> 
+ </div> 
+ <?php endforeach; ?> 
+ <?php endif; ?> 
+ <?php if ($canReview): ?> 
+ <form method="POST" action="<?= e(base_url('review/store')) ?>" class="mt-4"> 
+ <?= csrf_field() ?> 
+ <input type="hidden" name="product_id" value="<?= (int)  $product['id'] ?>"> 
+ <h3 class="h6">Viết đánh giá của bạn</h3>  <div class="mb-2"> 
+ <select name="rating" class="form-select form-select-sm" style="width: 200px;" required> 
+ <option value="">-- Chọn số sao --</option>  <option value="5">5 sao - Rất tốt</option>  <option value="4">4 sao - Tốt</option>  <option value="3">3 sao - Bình thường</option>  <option value="2">2 sao - Không hài lòng</option>  <option value="1">1 sao - Rất tệ</option>  </select> 
+ </div> 
+ <div class="mb-2"> 
+ <textarea name="comment" class="form-control" rows="3" placeholder="Nhận xét của bạn (tuỳ chọn)"></textarea> 
+ </div> 
+ <button type="submit" class="btn btn-sm btn-primary">Gửi  đánh giá</button> 
+ </form> 
+ <?php elseif ($alreadyReviewed): ?> 
+ <p class="small text-muted mt-3">Bạn đã đánh giá sản phẩm  này.</p> 
+ <?php endif; ?> 
+ </div> 
+</div> 
 
 <?php if (!empty($related)): ?>
     <hr class="my-5">

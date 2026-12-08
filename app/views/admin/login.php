@@ -12,7 +12,7 @@
             <h1 class="h5 text-center mb-4">Đăng nhập khu vực quản trị</h1>
 
             <?php if ($f = flash('error')): ?>
-                <div class="alert alert-danger"><?= $f['message'] ?></div>
+                <div class="alert alert-danger"><?= e($f['message']) ?></div>
             <?php endif; ?>
 
             <form method="POST" action="<?= e(base_url('admin/auth/login')) ?>">

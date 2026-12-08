@@ -30,6 +30,9 @@
                 <a class="nav-link text-light" href="<?= e(base_url('admin/coupon')) ?>">Khuyến mãi</a>
             </li>
             <li class="nav-item"><a class="nav-link text-light" href="<?= e(base_url('admin/order')) ?>">Đơn hàng</a></li>
+<li class="nav-item"><a class="nav-link text-light" href="<?= e(base_url('admin/customer')) ?>">Khách hàng</a></li>
+<li class="nav-item"><a class="nav-link text-light" href="<?= e(base_url('admin/report/dashboard')) ?>">Báo cáo thống kê</a></li>
+<li class="nav-item"><a class="nav-link text-light" href="<?= e(base_url('admin/report/imageAudit')) ?>">Rà soát ảnh</a></li>
 <li class="nav-item">
                 <a class="nav-link text-light" href="<?= e(base_url('admin/contact')) ?>">Liên hệ khách hàng</a>
             </li>
@@ -57,13 +60,13 @@
 
         <?php if ($f = flash('success')): ?>
             <div class="alert alert-success alert-dismissible fade show" role="alert">
-                <?= $f['message'] ?>
+                <?= e($f['message']) ?>
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
         <?php endif; ?>
         <?php if ($f = flash('error')): ?>
             <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                <?= $f['message'] ?>
+                <?= e($f['message']) ?>
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
         <?php endif; ?>

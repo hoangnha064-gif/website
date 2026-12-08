@@ -211,7 +211,7 @@ $navCategories = Category::activeList();
         <!-- THÔNG BÁO THÀNH CÔNG -->
         <?php if ($f = flash('success')): ?>
             <div class="alert alert-success alert-dismissible fade show" role="alert">
-                <?= $f['message'] ?>
+                <?= e($f['message']) ?>
 
                 <button
                     type="button"
@@ -225,7 +225,7 @@ $navCategories = Category::activeList();
         <!-- THÔNG BÁO LỖI -->
         <?php if ($f = flash('error')): ?>
             <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                <?= $f['message'] ?>
+                <?= e($f['message']) ?>
 
                 <button
                     type="button"

@@ -1,6 +1,10 @@
 <?php
 // public/index.php
 // Front controller - diem vao DUY NHAT cua toan bo ung dung
+define('APP_ENV', getenv('APP_ENV') ?: 'local');
+error_reporting(E_ALL);
+ini_set('display_errors', APP_ENV === 'local' ? '1' : '0');
+ini_set('log_errors', '1');
 session_start();
 
 require_once __DIR__ . '/../config/config.php';
